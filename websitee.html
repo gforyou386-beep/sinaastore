@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sina Store | سینا ستۆر ⌚️🕶</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    
+    <!-- Firebase Libraries -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #1a0b2e; color: #ffffff; min-height: 100vh; padding-bottom: 40px; }
+        .hero-section { background: #110520; text-align: center; padding: 40px 20px 20px; border-bottom: 2px solid #25f4ee; position: relative; }
+        .logo-box { width: 100px; height: 100px; background: #1a0b2e; border: 3px solid #25f4ee; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px; overflow: hidden; }
+        .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+        .store-title { font-family: 'Montserrat', sans-serif; font-size: 38px; font-weight: 900; letter-spacing: 2px; color: #ffffff; text-shadow: 0 0 10px #25f4ee, 0 0 20px #25f4ee, -2px -2px 0px #fe2c55, 2px 2px 0px #25f4ee; }
+        .store-tagline { color: #d8b4fe; font-size: 14px; margin-top: 6px; }
+        .social-container { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .social-btn { display: inline-block; padding: 8px 16px; border-radius: 20px; text-decoration: none; color: white; font-size: 13px; font-weight: bold; }
+        .instagram { background: #e1306c; }
+        .tiktok { background: #000000; border: 1px solid #25f4ee; }
+        .phone-btn-header { background: #25d366; }
+        .admin-login-btn { position: absolute; top: 15px; left: 15px; background: #26123d; color: #25f4ee; border: 1px solid #25f4ee; padding: 6px 14px; border-radius: 15px; cursor: pointer; font-size: 12px; font-weight: bold; }
+        .admin-panel { display: none; background: #26123d; border: 2px solid #25f4ee; max-width: 500px; margin: 20px auto; padding: 20px; border-radius: 12px; text-align: right; }
+        .admin-section { border-bottom: 1px solid #3b1c5a; padding-bottom: 15px; margin-bottom: 15px; }
+        .admin-panel input, .admin-panel select { width: 100%; padding: 8px; margin: 6px 0 10px; background: #110520; border: 1px solid #3b1c5a; color: #fff; border-radius: 6px; }
+        .admin-panel button { background: #25f4ee; color: #110520; border: none; padding: 8px 15px; font-weight: bold; border-radius: 6px; cursor: pointer; width: 100%; }
+        .phone-manage-item { display: flex; justify-content: space-between; align-items: center; background: #110520; padding: 6px 10px; border-radius: 6px; margin-bottom: 5px; font-size: 13px; }
+        .del-phone-btn { background: #fe2c55 !important; color: #fff !important; width: auto !important; padding: 3px 8px !important; font-size: 11px; }
+        .controls-wrapper { max-width: 1000px; margin: 25px auto 15px; padding: 0 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .filter-container { display: flex; gap: 10px; flex-wrap: wrap; }
+        .filter-btn { background: #26123d; color: #ffffff; border: 1px solid #3b1c5a; padding: 8px 18px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .filter-btn.active { background: #25f4ee; color: #110520; border-color: #25f4ee; }
+        .sort-container select { background: #26123d; color: #25f4ee; border: 1px solid #25f4ee; padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; outline: none; }
+        .main-container { max-width: 1000px; margin: 0 auto; padding: 0 15px; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+        .product-card { background: #26123d; border: 1px solid #3b1c5a; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+        .product-img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; background-color: #110520; }
+        .product-badge { background: #fe2c55; color: #ffffff; font-size: 11px; padding: 3px 8px; border-radius: 8px; display: inline-block; margin: 8px 0 4px; }
+        .product-name { font-size: 14px; font-weight: bold; margin-bottom: 10px; }
+        .order-btn { width: 100%; background: #25f4ee; color: #000; padding: 8px; border-radius: 8px; border: none; font-weight: bold; font-size: 12px; cursor: pointer; text-align: center; }
+        .phone-dropdown-menu { display: none; margin-top: 6px; background: #110520; border: 1px solid #25f4ee; border-radius: 8px; overflow: hidden; }
+        .phone-dropdown-menu.active { display: block; }
+        .phone-dropdown-menu a { display: block; padding: 8px; color: #fff; text-decoration: none; font-size: 12px; text-align: center; border-bottom: 1px solid #26123d; }
+        .phone-dropdown-menu a:hover { background: #25f4ee; color: #000; }
+        .delete-card-btn { display: none; position: absolute; top: 5px; left: 5px; background: #fe2c55; color: white; border: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: bold; z-index: 2; }
+        .footer-info { text-align: center; margin-top: 40px; padding: 15px; border-top: 1px solid #26123d; color: #b3a1cf; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="hero-section">
+        <button class="admin-login-btn" onclick="openAdmin()">🔐 بەڕێوەبەر</button>
+        <div class="logo-box"><img src="logo.jpg" alt="Logo"></div>
+        <h1 class="store-title">SINA STORE</h1>
+        <p class="store-tagline">تایبەت بە شازترین کاتژمێر و چاوێلکەکان ⌚️🕶</p>
+        <div class="social-container">
+            <a href="https://www.instagram.com/sinastore18" target="_blank" class="social-btn instagram">ئینستاگرام</a>
+            <a href="https://www.tiktok.com/@sinastore18" target="_blank" class="social-btn tiktok">تیکتۆک</a>
+            <div id="headerPhoneList" style="display:inline-flex; gap:10px; flex-wrap:wrap;"></div>
+        </div>
+    </div>
+
+    <!-- پانێڵی بەڕێوەبەر -->
+    <div id="adminPanel" class="admin-panel">
+        <h3 style="color: #25f4ee; margin-bottom: 15px; text-align: center;">⚙️ پانێڵی بەڕێوەبەر</h3>
+        <div class="admin-section">
+            <h4 style="color: #25f4ee; margin-bottom: 8px;">📞 بەڕێوەبردنی ژمارەکان:</h4>
+            <div id="adminPhoneContainer"></div>
+            <input type="text" id="newPhoneInput" placeholder="ژمارەی نوێ بنووسە (نموونە: 07701234567)">
+            <button onclick="addPhoneNumber()" style="background: #25d366; color: #fff;">➕ زیادکردنی ژمارە</button>
+        </div>
+        <div class="admin-section">
+            <h4 style="color: #25f4ee; margin-bottom: 8px;">➕ زیادکردنی بەرهەمی نوێ:</h4>
+            <input type="text" id="pName" placeholder="ناوی بەرهەم">
+            <select id="pCategory">
+                <option value="watch">کاتژمێر ⌚️</option>
+                <option value="glasses">چاوێلکە 🕶</option>
+            </select>
+            <input type="file" id="pImgFile" accept="image/*">
+            <button onclick="addNewProduct()">تۆمارکردنی بەرهەم 🚀</button>
+        </div>
+    </div>
+
+    <!-- ڕێکخستن و فلتەر -->
+    <div class="controls-wrapper">
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterItems('all', this)">هەموو کاڵاکان ✨</button>
+            <button class="filter-btn" onclick="filterItems('watch', this)">کاتژمێرەکان ⌚️</button>
+            <button class="filter-btn" onclick="filterItems('glasses', this)">چاوێلکەکان 🕶</button>
+        </div>
+        <div class="sort-container">
+            <select id="sortSelect" onchange="sortProducts()">
+                <option value="newest">نوێترین بابەت 🆕</option>
+                <option value="oldest">کۆنترین بابەت ⌛️</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <div class="footer-info">
+        <p id="footerPhoneText">📱 پەیوەندی: ...</p>
+        <p style="margin-top: 5px;">Sina Store © 2026 - هەموو مافەکانی پارێزراوە</p>
+    </div>
+
+    <script>
+        // زانیارییەکانی فایەربەیسەکەت
+        const firebaseConfig = {
+            apiKey: "AIzaSyCa_sg7Yywbk6leR3kEb4w2dwf0wMCOwdw",
+            authDomain: "bookstore-8dfbb.firebaseapp.com",
+            projectId: "bookstore-8dfbb",
+            storageBucket: "bookstore-8dfbb.firebasestorage.app",
+            messagingSenderId: "815219115922",
+            appId: "1:815219115922:web:04ae59cdddf7d1bbe1e34b"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        var phoneNumbers = ["07705563334", "07707767772"];
+        var isAdmin = false;
+        var loadedProducts = [];
+
+        // ڕاستەوخۆ دەیهێنێت
+        db.collection("sinastore_products").onSnapshot(function(snapshot) {
+            loadedProducts = [];
+            snapshot.forEach(function(docSnap) {
+                loadedProducts.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            renderProducts();
+        }, function(error) {
+            console.error("Firebase Error: ", error);
+        });
+
+        function renderProducts() {
+            var grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            var sortVal = document.getElementById('sortSelect').value;
+            loadedProducts.sort(function(a, b) {
+                return sortVal === 'newest' ? b.timestamp - a.timestamp : a.timestamp - b.timestamp;
+            });
+
+            loadedProducts.forEach(function(prod) {
+                var badge = prod.category === 'watch' ? 'کاتژمێر ⌚️' : 'چاوێلکە 🕶';
+                var displayStyle = isAdmin ? 'block' : 'none';
+                
+                var card = document.createElement('div');
+                card.className = 'product-card';
+                card.setAttribute('data-category', prod.category);
+
+                card.innerHTML = `
+                    <button class="delete-card-btn" style="display:${displayStyle}" onclick="deleteCard('${prod.id}')">سڕینەوە 🗑</button>
+                    <img src="${prod.image}" class="product-img">
+                    <div>
+                        <span class="product-badge">${badge}</span>
+                        <h3 class="product-name">${prod.name}</h3>
+                        <button class="order-btn" onclick="toggleMenu(this)">داواکردن بە واتسئەپ 💬</button>
+                        <div class="phone-dropdown-menu"></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            refreshAllPhoneViews();
+        }
+
+        function addNewProduct() {
+            var name = document.getElementById('pName').value.trim();
+            var cat = document.getElementById('pCategory').value;
+            var fileInput = document.getElementById('pImgFile');
+
+            if (!name || fileInput.files.length === 0) {
+                alert("تکایە ناوی بەرهەم و وێنەکەی هەڵبژێرە!");
+                return;
+            }
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                db.collection("sinastore_products").add({
+                    name: name,
+                    category: cat,
+                    image: e.target.result,
+                    timestamp: Date.now()
+                }).then(function() {
+                    document.getElementById('pName').value = '';
+                    fileInput.value = '';
+                    alert("بەرهەمەکە بە سەرکەوتوویی زیادکرا! 🚀");
+                }).catch(function(err) {
+                    alert("کێشەیەک ڕوویدا: " + err.message);
+                });
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+
+        function deleteCard(docId) {
+            if (confirm("دڵنیایت لە سڕینەوەی ئەم بەرهەمە؟")) {
+                db.collection("sinastore_products").doc(docId).delete().then(function() {
+                    alert("سڕایەوە!");
+                }).catch(function(err) {
+                    alert("هەڵە: " + err.message);
+                });
+            }
+        }
+
+        function formatPhone(phone) {
+            var clean = phone.replace(/\s+/g, '');
+            if (clean.startsWith('0')) clean = '964' + clean.substring(1);
+            return clean;
+        }
+
+        function refreshAllPhoneViews() {
+            var headerDiv = document.getElementById('headerPhoneList');
+            headerDiv.innerHTML = '';
+            phoneNumbers.forEach(function(p) {
+                headerDiv.innerHTML += '<a href="https://wa.me/' + formatPhone(p) + '" target="_blank" class="social-btn phone-btn-header">📱 ' + p + '</a>';
+            });
+
+            document.getElementById('footerPhoneText').innerText = "📱 پەیوەندی: " + phoneNumbers.join(' | ');
+
+            var adminDiv = document.getElementById('adminPhoneContainer');
+            adminDiv.innerHTML = '';
+            phoneNumbers.forEach(function(num, j) {
+                adminDiv.innerHTML += '<div class="phone-manage-item"><span>' + num + '</span><button class="del-phone-btn" onclick="removePhone(' + j + ')">سڕینەوە</button></div>';
+            });
+
+            document.querySelectorAll('.product-card').forEach(function(card) {
+                var pName = card.querySelector('.product-name').innerText;
+                var menu = card.querySelector('.phone-dropdown-menu');
+                menu.innerHTML = '';
+                phoneNumbers.forEach(function(ph, m) {
+                    var msg = encodeURIComponent("سڵاو، داوای ئەم بەرهەمە دەکەم: " + pName);
+                    menu.innerHTML += '<a href="https://wa.me/' + formatPhone(ph) + '?text=' + msg + '" target="_blank">واتسئەپ ' + (m + 1) + ': ' + ph + '</a>';
+                });
+            });
+        }
+
+        function toggleMenu(btn) {
+            var menu = btn.nextElementSibling;
+            document.querySelectorAll('.phone-dropdown-menu').forEach(function(m) {
+                if (m !== menu) m.classList.remove('active');
+            });
+            menu.classList.toggle('active');
+        }
+
+        function openAdmin() {
+            var user = prompt("ناوی بەکارهێنەر:");
+            var pass = prompt("پاسوۆرد:");
+            if (user === "sina.store" && pass === "sina1212-") {
+                alert("بەخێربێیت!");
+                isAdmin = true;
+                document.getElementById('adminPanel').style.display = 'block';
+                document.querySelectorAll('.delete-card-btn').forEach(function(b) { b.style.display = 'block'; });
+            } else {
+                alert("پاسوۆرد یان ناوی بەکارهێنەر هەڵەیە!");
+            }
+        }
+
+        function removePhone(index) {
+            if (phoneNumbers.length <= 1) { alert("نابێت لە 1 ژمارە کەمتر بێت!"); return; }
+            phoneNumbers.splice(index, 1);
+            refreshAllPhoneViews();
+        }
+
+        function addPhoneNumber() {
+            var val = document.getElementById('newPhoneInput').value.trim();
+            if (!val) { alert("تکایە ژمارەیەک بنووسە!"); return; }
+            phoneNumbers.push(val);
+            document.getElementById('newPhoneInput').value = '';
+            refreshAllPhoneViews();
+        }
+
+        function filterItems(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            document.querySelectorAll('.product-card').forEach(function(card) {
+                var cardCat = card.getAttribute('data-category');
+                card.style.display = (category === 'all' || cardCat === category) ? 'flex' : 'none';
+            });
+        }
+
+        function sortProducts() {
+            renderProducts();
+        }
+
+        window.onload = function() {
+            refreshAllPhoneViews();
+        };
+    </script>
+</body>
+</html>
